@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator account allowlist entry.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Timed multiple-choice assessment created by an administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Display title of the quiz."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Academic subject or course category."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short instructions or summary for students."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Allowed assessment duration in seconds (30 to 7200)."
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Total number of questions in the quiz (1 to 200)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list of multiple-choice questions (1 to 200 items)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the quiz is visible to authenticated students."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the administrator who created the quiz."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quiz was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quiz was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "subject",
+        "description",
+        "durationSeconds",
+        "questionCount",
+        "questions",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable student submission record including anti-cheat submittedReason status.",
+      "type": "object",
+      "properties": {
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the referenced quiz document."
+        },
+        "quizTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot title of the quiz at submission time."
+        },
+        "quizSubject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Snapshot subject of the quiz at submission time."
+        },
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the submitting student."
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Student roll number or ID entered before starting the quiz."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the submitting student."
+        },
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified email address of the submitting student (PII)."
+        },
+        "answers": {
+          "type": "object",
+          "description": "Map of questionId to selected option index (max 200 keys)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correctly answered questions (0 to 200)."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the attempt (1 to 200)."
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Computed percentage score (0 to 100)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Configured duration of the quiz in seconds (30 to 7200)."
+        },
+        "timeSpentSeconds": {
+          "type": "integer",
+          "description": "Elapsed seconds before submission (0 to 7200)."
+        },
+        "submittedReason": {
+          "type": "string",
+          "enum": ["manual", "tab_switched_or_minimized", "time_up"],
+          "description": "Submission trigger status flag recorded on submit."
+        },
+        "startedAtMs": {
+          "type": "integer",
+          "description": "Client epoch milliseconds when the student started the quiz."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded when the attempt was saved."
+        }
+      },
+      "required": [
+        "quizId",
+        "quizTitle",
+        "quizSubject",
+        "studentUid",
+        "studentName",
+        "studentEmail",
+        "answers",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "durationSeconds",
+        "timeSpentSeconds",
+        "submittedReason",
+        "startedAtMs",
+        "submittedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator records keyed by Firebase Auth UID."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Assessment catalog created and maintained by administrators."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable quiz submission records including Page Visibility anti-cheat submission reasons."
+    }
+  }
+}
