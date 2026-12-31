@@ -1,0 +1,6 @@
+{
+  "name": "ProctorQuiz",
+  "description": "Timed online assessment platform with Page Visibility anti-cheat auto-submit, Firestore attempt logging, and an Admin results dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
